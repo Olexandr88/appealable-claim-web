@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Appealable Claim Adjudicator — GenLayer</title>
+<meta name="description" content="Factual claims with bonds, judged by GenLayer validators from web evidence, with one appeal round." />
+<style>
+:root{
+  --bg:#0f1418; --panel:#161d23; --panel2:#1b242c; --line:#2a3641; --ink:#e8eef2; --soft:#9fb0bd;
+  --amber:#f0a63a; --green:#4cc38a; --red:#ef6b5b; --blue:#5aa9e6;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:28px 16px 80px}
+.wrap{max-width:900px;margin:0 auto}
+a{color:var(--blue)}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{margin:0;font-size:28px;letter-spacing:-0.01em}
+.sub{color:var(--soft);margin:4px 0 0;font-size:14px}
+.contract{font-family:var(--mono);font-size:12px;color:var(--soft);text-align:right}
+.contract b{color:var(--ink)}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--soft)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+section>h2{margin:0 0 4px;font-size:16px;letter-spacing:.02em}
+section>.hint{margin:0 0 14px;color:var(--soft);font-size:13px}
+.steps{margin:0;padding-left:18px;color:var(--soft);font-size:13.5px}
+.steps li{margin:3px 0}.steps b{color:var(--ink)}
+label{display:block;font-size:12px;color:var(--soft);margin:10px 0 4px;letter-spacing:.03em}
+input,textarea{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px}
+input:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:0;border-color:transparent}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.row{grid-template-columns:1fr}.contract{text-align:left}}
+button{font:inherit;font-size:13.5px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--soft)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--amber);border-color:var(--amber);color:#1a1205;font-weight:600}
+button.small{padding:5px 10px;font-size:12.5px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acct-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.acct-tabs button.active{border-color:var(--amber);color:var(--amber)}
+.addr{font-family:var(--mono);font-size:12.5px;word-break:break-all;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;color:var(--soft)}
+.status-line{min-height:20px;font-size:13px;margin-top:10px;color:var(--soft)}
+.status-line.ok{color:var(--green)}.status-line.err{color:var(--red)}.status-line.work{color:var(--amber)}
+.report{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:12px}
+.report-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.report-head h3{margin:0;font-size:15px}
+.st{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:2px 8px;border-radius:6px;border:1px solid}
+.st.open{color:var(--blue);border-color:var(--blue)}
+.st.provisional{color:var(--amber);border-color:var(--amber)}
+.st.appealed{color:#c89cf2;border-color:#c89cf2}
+.st.final{color:var(--green);border-color:var(--green)}
+.st.SUBMITTED{color:var(--blue);border-color:var(--blue)}
+.st.RESPONDED{color:var(--amber);border-color:var(--amber)}
+.st.ADJUDICATED{color:#c89cf2;border-color:#c89cf2}
+.st.FINALIZED{color:var(--green);border-color:var(--green)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:12px 0;color:var(--soft)}
+.kv b{color:var(--ink);font-weight:500;word-break:break-word}
+.verdict{font-family:var(--mono);font-weight:700}
+.verdict.CONFIRMED_CRITICAL,.verdict.CONFIRMED_HIGH{color:var(--red)}
+.verdict.CONFIRMED_LOW{color:var(--amber)}
+.verdict.FALSE_POSITIVE{color:var(--green)}
+.verdict.NEEDS_EVIDENCE{color:var(--soft)}
+.verdict.supported{color:var(--green)}.verdict.refuted{color:var(--red)}.verdict.inconclusive{color:var(--soft)}
+.next{font-size:13px;color:var(--amber);margin:6px 0 0}
+.actions{border-top:1px dashed var(--line);margin-top:12px;padding-top:4px}
+.empty{color:var(--soft);font-size:14px;padding:10px 0}
+.log{font-family:var(--mono);font-size:12px;color:var(--soft);max-height:220px;overflow:auto}
+.log div{padding:4px 0;border-bottom:1px solid var(--line);word-break:break-all}
+.log .e{color:var(--red)}.log .g{color:var(--green)}
+table{border-collapse:collapse;font-size:13px;width:100%}
+td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:500}
+footer{color:var(--soft);font-size:12.5px;margin-top:26px}
+.notice{display:none;background:#2a2314;border:1px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Appealable Claim Adjudicator</h1>
+      <p class="sub">Post a factual claim with a bond. GenLayer validators read your evidence and rule. A challenger can appeal once with a matching bond; round two decides who keeps both bonds.</p>
+    </div>
+    <div class="contract">
+      <span class="pill">GenLayer Studionet</span><br />
+      contract <b id="contractShort"></b><br />
+      <a id="explorerLink" href="#" target="_blank" rel="noopener">view on explorer →</a>
+    </div>
+  </header>
+
+  <div class="notice" id="notice"></div>
+
+  <section>
+    <h2>Quick path (about 8 minutes)</h2>
+    <p class="hint">Two throwaway accounts live in this browser, so one person can play both sides. No wallet needed.</p>
+    <ol class="steps">
+      <li>As <b>Account A (claimant)</b>: press <b>Fill demo data</b>, then <b>Submit claim</b> (posts a 0.001 GEN bond).</li>
+      <li>Press <b>Adjudicate</b>. Validators fetch the evidence and agree on a verdict (1–3 minutes). A <b>supported</b> verdict opens the appeal window.</li>
+      <li>Switch to <b>Account B (challenger)</b>, add an evidence URL and press <b>Appeal</b> (matching bond).</li>
+      <li>Press <b>Adjudicate appeal</b>: round two reads both pieces of evidence and awards both bonds.</li>
+      <li>The winner presses <b>Withdraw</b> to pull the credited GEN.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>1 · Account</h2>
+    <p class="hint">Throwaway keys are stored in this browser only. Empty accounts are topped up with test GEN automatically when possible.</p>
+    <div class="acct-tabs">
+      <button id="tabA" class="active">Account A · claimant</button>
+      <button id="tabB">Account B · challenger</button>
+    </div>
+    <div class="addr" id="addr">—</div>
+    <div class="meta">
+      <span>Balance: <b id="balance">—</b></span>
+      <button class="small" id="copyBtn">Copy address</button>
+      <button class="small" id="fundBtn">Get test GEN</button>
+      <button class="small" id="withdrawBtn">Withdraw winnings</button>
+      <button class="small" id="resetBtn">New accounts</button>
+    </div>
+    <div class="status-line" id="acctStatus"></div>
+  </section>
+
+  <section>
+    <h2>2 · Submit a claim</h2>
+    <p class="hint">Sent from the active account. The bond is held by the contract until the claim is settled.</p>
+    <label for="statement">Claim (at least 20 characters)</label>
+    <textarea id="statement" placeholder="A specific, checkable statement."></textarea>
+    <div class="row">
+      <div><label for="evidence">Evidence URL (https, public page)</label><input id="evidence" placeholder="https://…" spellcheck="false" /></div>
+      <div><label for="bond">Bond (GEN, minimum 0.001)</label><input id="bond" inputmode="decimal" value="0.001" /></div>
+    </div>
+    <div class="btns">
+      <button id="demoBtn">Fill demo data</button>
+      <button class="primary" id="submitBtn">Submit claim</button>
+    </div>
+    <div class="status-line" id="submitStatus"></div>
+  </section>
+
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0">3 · Claims</h2>
+      <button class="small" id="refreshBtn">Refresh</button>
+    </div>
+    <p class="hint" style="margin-top:6px">Read live from the contract. Actions are signed by the active account above.</p>
+    <div id="claims"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section>
+    <h2>How bonds move</h2>
+    <p class="hint">Validators agree only on the verdict class: supported, refuted or inconclusive. Money moves by pull-payment (Withdraw).</p>
+    <table>
+      <tr><th>Situation</th><th>Result</th></tr>
+      <tr><td>Claim cancelled before round 1</td><td>Bond refunded</td></tr>
+      <tr><td>Round 1 inconclusive (or evidence unreadable)</td><td>Claim is final, bond refunded</td></tr>
+      <tr><td>Round 1 supported, no appeal in 24 h</td><td>Finalize: bond refunded, claimant gains a win</td></tr>
+      <tr><td>Round 1 refuted, window passes</td><td>Finalize: bond is forfeited to the treasury</td></tr>
+      <tr><td>Appeal, round 2 same verdict</td><td>Round 1 upheld: claimant takes both bonds</td></tr>
+      <tr><td>Appeal, round 2 different verdict</td><td>Overturned: challenger takes both bonds</td></tr>
+      <tr><td>Appeal, round 2 inconclusive</td><td>Both bonds refunded</td></tr>
+      <tr><td>Appeal never adjudicated</td><td>Rescue after the window plus 3 days: both refunded</td></tr>
+    </table>
+    <p class="hint" style="margin:12px 0 0">Only a <b>supported</b> verdict can be appealed, and the challenger must be a different address than the claimant. Testnet GEN only.</p>
+  </section>
+
+  <section>
+    <h2>Activity</h2>
+    <div class="log" id="log"><div>No transactions yet.</div></div>
+  </section>
+
+  <footer>Testnet demo on GenLayer Studionet. Nothing here moves real funds. Contract source: <a href="https://github.com/Olexandr88/appealable-claim-adjudicator" target="_blank" rel="noopener">github.com/Olexandr88/appealable-claim-adjudicator</a></footer>
+</div>
+
+<script type="module">
+import { createClient, createAccount, generatePrivateKey, isSuccessful } from "https://esm.sh/genlayer-js@2.2.1?bundle";
+import { studionet } from "https://esm.sh/genlayer-js@2.2.1/chains?bundle";
+
+const CONTRACT = "0x09fF295722515cc38F57E6b5e13CcA4D565edb91";
+// studio.genlayer.com/api sends no CORS headers, so the browser talks to our own
+// origin and Netlify forwards /api/* (see _redirects).
+const RPC_ENDPOINT = window.location.origin + "/api";
+const CHAIN = { ...studionet, rpcUrls: { ...studionet.rpcUrls, default: { ...studionet.rpcUrls.default, http: [RPC_ENDPOINT] } } };
+const MAX_CLAIMS = 40;
+const MIN_BOND_WEI = 10n ** 15n;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+$("contractShort").textContent = CONTRACT.slice(0, 6) + "…" + CONTRACT.slice(-4);
+$("explorerLink").href = "https://explorer-studio.genlayer.com/address/" + CONTRACT;
+
+const mem = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { mem[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch { delete mem[k]; } },
+};
+
+/* ---------- accounts ---------- */
+const SLOTS = { A: "acl_key_A", B: "acl_key_B" };
+const accounts = {};
+let active = "A";
+function loadAccount(slot) {
+  const saved = store.get(SLOTS[slot]);
+  if (saved && saved !== "undefined") {
+    const bare = String(saved).trim().replace(/^0x/i, "");
+    for (const cand of ["0x" + bare, bare]) { try { return createAccount(cand); } catch { /* next */ } }
+  }
+  const pk = generatePrivateKey();
+  const acct = createAccount(pk);
+  store.set(SLOTS[slot], pk);
+  return acct;
+}
+function initAccounts() { for (const slot of ["A", "B"]) accounts[slot] = loadAccount(slot); }
+
+let readClient;
+const writeClients = {};
+function errText(e) { return String((e && (e.message || e.details || e.shortMessage)) || e); }
+function makeReadClient() {
+  readClient = createClient({ chain: CHAIN, endpoint: RPC_ENDPOINT });
+  const raw = readClient.readContract.bind(readClient);
+  readClient.readContract = async (args) => {
+    for (let attempt = 0; ; attempt++) {
+      try { return await raw(args); }
+      catch (e) {
+        if (attempt >= 4 || !/busy|slots|retry|429|timeout|failed to fetch/i.test(errText(e))) throw e;
+        await sleep(1500 * 2 ** attempt);
+      }
+    }
+  };
+}
+function writeClientFor(slot) {
+  if (!writeClients[slot]) writeClients[slot] = createClient({ chain: CHAIN, account: accounts[slot], endpoint: RPC_ENDPOINT });
+  return writeClients[slot];
+}
+function safeJson(o) { try { return JSON.stringify(o, (_, v) => (typeof v === "bigint" ? v.toString() : v instanceof Map ? Object.fromEntries(v) : v)); } catch { return String(o); } }
+
+const fmtGen = (wei) => {
+  const w = BigInt(wei);
+  const whole = w / 10n ** 18n;
+  const frac = (w % 10n ** 18n).toString().padStart(18, "0").slice(0, 6).replace(/0+$/, "");
+  return (frac ? whole + "." + frac : whole.toString()) + " GEN";
+};
+function parseGen(s) {
+  const m = String(s).trim().match(/^(\d+)(?:\.(\d{1,18}))?$/);
+  if (!m) throw new Error("Bond must be a number like 0.001.");
+  return BigInt(m[1]) * 10n ** 18n + BigInt((m[2] || "").padEnd(18, "0"));
+}
+function addrStr(x) {
+  if (x == null) return "";
+  if (typeof x === "string") return x.toLowerCase();
+  if (typeof x === "bigint") return "0x" + x.toString(16).padStart(40, "0");
+  if (x.bytes) return "0x" + Array.from(x.bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return String(x).toLowerCase();
+}
+const shortAddr = (a) => (a && a.length > 12 ? a.slice(0, 8) + "…" + a.slice(-4) : a || "—");
+
+function renderAccount() {
+  $("tabA").classList.toggle("active", active === "A");
+  $("tabB").classList.toggle("active", active === "B");
+  $("addr").textContent = accounts[active].address;
+  $("balance").textContent = "…";
+  refreshBalance();
+  renderClaims();
+}
+async function refreshBalance() {
+  const mine = active;
+  try {
+    const wei = await readClient.getBalance({ address: accounts[mine].address });
+    if (mine !== active) return;
+    $("balance").textContent = fmtGen(wei);
+  } catch { if (mine === active) $("balance").textContent = "unknown"; }
+}
+
+/* ---------- logging / notices ---------- */
+function log(msg, cls) {
+  const box = $("log");
+  if (box.textContent.trim() === "No transactions yet.") box.innerHTML = "";
+  const d = document.createElement("div");
+  if (cls) d.className = cls;
+  d.textContent = new Date().toLocaleTimeString() + "  " + msg;
+  box.prepend(d);
+}
+function setLine(id, msg, kind) { const el = $(id); el.textContent = msg || ""; el.className = "status-line" + (kind ? " " + kind : ""); }
+let noticeTimer;
+function notice(msg) { const n = $("notice"); n.textContent = msg; n.style.display = "block"; clearTimeout(noticeTimer); noticeTimer = setTimeout(() => (n.style.display = "none"), 600000); }
+
+/* ---------- reads ---------- */
+function toObj(x) { if (x instanceof Map) return Object.fromEntries(x); return x && typeof x === "object" ? x : {}; }
+function norm(raw, id) {
+  const r = toObj(raw);
+  return {
+    id,
+    claimant: addrStr(r.claimant), appellant: addrStr(r.appellant),
+    statement: String(r.statement ?? ""), evidence: String(r.evidence_url ?? ""),
+    bond: BigInt(r.bond ?? 0), appealBond: BigInt(r.appeal_bond ?? 0),
+    status: String(r.status ?? ""), v1: String(r.round1_verdict ?? ""), v2: String(r.round2_verdict ?? ""),
+    appealEvidence: String(r.appeal_evidence_url ?? ""),
+    deadline: Number(r.appeal_deadline ?? 0), outcome: String(r.outcome ?? ""),
+  };
+}
+async function fetchClaims() {
+  const out = [];
+  for (let i = 0; i < MAX_CLAIMS; i++) {
+    try { out.push(norm(await readClient.readContract({ address: CONTRACT, functionName: "get_claim", args: [i] }), i)); }
+    catch (e) {
+      if (/unknown claim|execution failed|missing or invalid parameters/i.test(errText(e)) && !/busy|slots|retry|429|timeout/i.test(errText(e))) break;
+      throw e;
+    }
+  }
+  return out.reverse();
+}
+
+let cache = [];
+const fmtTime = (s) => (s ? new Date(s * 1000).toLocaleString() : "—");
+function nextHint(c) {
+  const me = accounts[active].address.toLowerCase();
+  const mine = me === c.claimant ? "claimant" : "other";
+  if (c.status === "open") return "Next: press Adjudicate (validators fetch the evidence, 1–3 minutes), or cancel to get the bond back.";
+  if (c.status === "provisional") {
+    if (c.v1 !== "supported") return "Round 1 was refuted: nothing to appeal. Finalize after the appeal window.";
+    return mine === "claimant" ? "Next: switch to Account B (challenger) and appeal, or Finalize after the window." : "You can appeal now with a matching bond and your own evidence URL.";
+  }
+  if (c.status === "appealed") return "Next: press Adjudicate appeal. Round two reads both pieces of evidence.";
+  return "";
+}
+function renderClaims() {
+  const el = $("claims");
+  if (!cache.length) { el.innerHTML = '<div class="empty">No claims yet. Submit the first one above.</div>'; return; }
+  const me = accounts[active].address.toLowerCase();
+  el.innerHTML = cache.map((c) => {
+    const st = c.status;
+    const canAppeal = st === "provisional" && c.v1 === "supported" && me !== c.claimant;
+    return `<div class="report" data-id="${c.id}">
+      <div class="report-head"><h3>#${c.id} · ${esc(c.statement.slice(0, 80))}${c.statement.length > 80 ? "…" : ""}</h3><span class="st ${esc(st)}">${esc(st)}</span></div>
+      <div class="kv">
+        <span>Claim</span><b>${esc(c.statement)}</b>
+        <span>Claimant</span><b>${esc(shortAddr(c.claimant))}${me === c.claimant ? " (you)" : ""} · bond ${fmtGen(c.bond)}</b>
+        <span>Evidence</span><b><a href="${esc(c.evidence)}" target="_blank" rel="noopener">${esc(c.evidence)}</a></b>
+        <span>Round 1</span><b>${c.v1 ? `<span class="verdict ${esc(c.v1)}">${esc(c.v1)}</span>` : "—"}</b>
+        ${c.appealBond > 0n ? `<span>Challenger</span><b>${esc(shortAddr(c.appellant))}${me === c.appellant ? " (you)" : ""} · bond ${fmtGen(c.appealBond)}</b>
+        <span>Appeal evidence</span><b><a href="${esc(c.appealEvidence)}" target="_blank" rel="noopener">${esc(c.appealEvidence)}</a></b>
+        <span>Round 2</span><b>${c.v2 ? `<span class="verdict ${esc(c.v2)}">${esc(c.v2)}</span>` : "—"}</b>` : ""}
+        <span>Appeal deadline</span><b>${fmtTime(c.deadline)}</b>
+        <span>Outcome</span><b>${c.outcome ? esc(c.outcome) : "—"}</b>
+      </div>
+      ${nextHint(c) ? `<p class="next">${esc(nextHint(c))}</p>` : ""}
+      ${st === "final" ? "" : `<div class="actions"><div class="btns">
+        ${st === "open" ? `<button class="act primary" data-fn="adjudicate" data-id="${c.id}">Adjudicate</button>` : ""}
+        ${st === "open" && me === c.claimant ? `<button class="act" data-fn="cancel_claim" data-id="${c.id}">Cancel claim (refund bond)</button>` : ""}
+        ${st === "appealed" ? `<button class="act" data-fn="rescue_appeal" data-id="${c.id}">Rescue appeal (after 3 extra days)</button>` : ""}
+        ${st === "appealed" ? `<button class="act primary" data-fn="adjudicate_appeal" data-id="${c.id}">Adjudicate appeal</button>` : ""}
+        ${st === "provisional" ? `<button class="act" data-fn="finalize" data-id="${c.id}">Finalize (after window)</button>` : ""}
+        </div>
+        ${canAppeal ? `<label>Appeal evidence URL (https)</label><input data-appeal-url="${c.id}" placeholder="https://…" spellcheck="false" />
+          <div class="btns"><button class="act" data-fn="appeal" data-id="${c.id}">Appeal (bond ${fmtGen(c.bond)})</button></div>` : ""}
+      </div>`}
+    </div>`;
+  }).join("");
+}
+let loading = false;
+async function loadClaims(quiet) {
+  if (loading) return;
+  loading = true;
+  if (!quiet) $("refreshBtn").disabled = true;
+  try { cache = await fetchClaims(); renderClaims(); }
+  catch (e) {
+    console.error(e);
+    $("claims").innerHTML = `<div class="empty">Could not read claims (${esc(errText(e).slice(0, 160))}). The shared Studio node can be busy: press Refresh in a few seconds.</div>`;
+  } finally { loading = false; $("refreshBtn").disabled = false; }
+}
+
+/* ---------- writes ---------- */
+const KNOWN_REASONS = /(bond below minimum|statement too short|must be an https url|not open for round 1|not appealable|only a 'supported'|appeal window (?:has )?closed|appeal window is still open|cannot appeal their own|appeal bond must match|no pending appeal|not awaiting finalization|nothing to withdraw|unknown claim|only the claimant can cancel|only an open claim|rescue delay has not passed)/i;
+function reasonFrom(obj) { const m = safeJson(obj).match(KNOWN_REASONS); return m ? m[1] : ""; }
+
+async function send(fn, args, label, value = 0n) {
+  const slot = active;
+  const client = writeClientFor(slot);
+  try {
+    const bal = await readClient.getBalance({ address: accounts[slot].address });
+    if (bal < value + 10n ** 16n) {
+      await readClient.request({ method: "sim_fundAccount", params: [accounts[slot].address, 100] });
+      log("Topped up the throwaway account with test GEN.");
+    }
+  } catch { /* faucet not available; the write reports any funds problem */ }
+  let fees;
+  try {
+    const est = await client.estimateTransactionFeesForWrite({ account: accounts[slot], address: CONTRACT, functionName: fn, args, value });
+    fees = { distribution: est.distribution, feeValue: est.feeValue };
+    log(`${label}: fees estimated (${String(est.feeValue)} wei)`);
+  } catch (e) {
+    log(`${label}: fee estimate failed (${errText(e).slice(0, 140)})`, "e");
+    throw e;
+  }
+  const hash = await client.writeContract({ account: accounts[slot], address: CONTRACT, functionName: fn, args, value, fees });
+  log(`${label}: submitted ${String(hash).slice(0, 18)}…`);
+  let receipt;
+  try {
+    receipt = await client.waitForTransactionReceipt({ hash, waitUntil: "decided", retries: 200, interval: 3000, fullTransaction: true });
+  } catch (e) {
+    if (/timed out/i.test(errText(e))) {
+      notice("Transaction " + String(hash).slice(0, 12) + "… was sent, but validators are still working on it. Press Refresh in a minute.");
+      log(`${label}: still pending (check Refresh)`);
+      return { hash, pending: true };
+    }
+    throw e;
+  }
+  const status = receipt.statusName ?? receipt.status;
+  const result = receipt.txExecutionResultName ?? receipt.txExecutionResult;
+  let ok = false;
+  try { ok = !!isSuccessful(receipt); } catch { ok = false; }
+  const reason = reasonFrom(receipt);
+  log(`${label}: ${status}${result ? " / " + result : ""}${reason ? " — " + reason : ""}`, ok ? "g" : reason ? "e" : "");
+  return { hash, ok, reason, status, result };
+}
+async function run(btn, fn, args, label, value = 0n) {
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "Working…";
+  try {
+    const res = await send(fn, args, label, value);
+    await loadClaims(true);
+    refreshBalance();
+    return res;
+  } catch (e) {
+    console.error(e);
+    const msg = errText(e);
+    log(`${label}: ${msg.slice(0, 200)}`, "e");
+    notice(/insufficient|funds|balance/i.test(msg)
+      ? "This account may need test GEN. Press Get test GEN."
+      : label + " failed: " + msg.slice(0, 200) + (/execution failed|missing or invalid/i.test(msg) ? " (the contract rejected this call: check the claim's status, the active account and the appeal window)" : ""));
+    return null;
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+
+/* ---------- UI wiring ---------- */
+function switchTo(slot) { active = slot; store.set("acl_active", slot); renderAccount(); setLine("acctStatus", ""); }
+$("tabA").onclick = () => switchTo("A");
+$("tabB").onclick = () => switchTo("B");
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(accounts[active].address); setLine("acctStatus", "Address copied.", "ok"); }
+  catch { setLine("acctStatus", "Select the address above and copy it manually.", ""); }
+};
+$("resetBtn").onclick = () => {
+  if (!confirm("Forget both throwaway accounts and create new ones?")) return;
+  for (const s of ["A", "B"]) { store.del(SLOTS[s]); delete writeClients[s]; }
+  initAccounts(); renderAccount(); loadClaims(true);
+};
+$("fundBtn").onclick = async () => {
+  setLine("acctStatus", "Asking Studio for test GEN…", "work");
+  try {
+    await readClient.request({ method: "sim_fundAccount", params: [accounts[active].address, 100] });
+    setLine("acctStatus", "Requested. The balance should update in a moment.", "ok");
+    setTimeout(refreshBalance, 1500);
+  } catch { setLine("acctStatus", "Automatic funding is not available here. Use the Studio faucet at studio.genlayer.com.", "err"); }
+};
+$("withdrawBtn").onclick = async () => {
+  setLine("acctStatus", "Withdrawing…", "work");
+  const res = await run($("withdrawBtn"), "withdraw", [], "Withdraw");
+  if (!res) setLine("acctStatus", "Withdraw failed (see Activity).", "err");
+  else if (res.reason) setLine("acctStatus", "Nothing to withdraw for this account yet.", "err");
+  else setLine("acctStatus", res.pending ? "Sent; waiting for validators." : "Withdraw sent. Check the balance.", "ok");
+};
+$("demoBtn").onclick = () => {
+  $("statement").value = "The GitHub repository Olexandr88/bounty-triage-web contains a web frontend for a GenLayer Intelligent Contract deployed on Studionet.";
+  $("evidence").value = "https://raw.githubusercontent.com/Olexandr88/bounty-triage-web/main/README.md";
+  $("bond").value = "0.001";
+  setLine("submitStatus", "Demo data filled. Make sure Account A (claimant) is active, then press Submit claim.", "");
+};
+$("refreshBtn").onclick = () => { loadClaims(); refreshBalance(); };
+
+$("submitBtn").onclick = async () => {
+  const btn = $("submitBtn");
+  setLine("submitStatus", "", "");
+  try {
+    const statement = $("statement").value.trim(), evidence = $("evidence").value.trim();
+    if (statement.length < 20) throw new Error("The claim must be at least 20 characters.");
+    if (!/^https:\/\/\S+$/.test(evidence)) throw new Error("Evidence must be an https URL.");
+    const bond = parseGen($("bond").value);
+    if (bond < MIN_BOND_WEI) throw new Error("Minimum bond is 0.001 GEN.");
+    setLine("submitStatus", "Sending…", "work");
+    const res = await run(btn, "submit_claim", [statement, evidence], "Submit claim", bond);
+    if (!res) { setLine("submitStatus", "Not sent: " + (($("notice") && $("notice").textContent) || "unknown error"), "err"); return; }
+    if (res.pending) { setLine("submitStatus", "Sent. Waiting for validators; press Refresh shortly.", "work"); return; }
+    if (res.reason) { setLine("submitStatus", "Rejected by the contract: " + res.reason, "err"); return; }
+    setLine("submitStatus", res.ok ? "Claim submitted. Press Adjudicate on it below." : "Transaction decided; check the Claims list below.", res.ok ? "ok" : "");
+  } catch (e) { setLine("submitStatus", errText(e), "err"); }
+};
+$("claims").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest("button.act");
+  if (!btn) return;
+  const id = Number(btn.dataset.id), fn = btn.dataset.fn;
+  const label = { adjudicate: "Adjudicate", adjudicate_appeal: "Adjudicate appeal", finalize: "Finalize", appeal: "Appeal", cancel_claim: "Cancel claim", rescue_appeal: "Rescue appeal" }[fn] || fn;
+  let args = [id], value = 0n;
+  if (fn === "appeal") {
+    const url = document.querySelector(`input[data-appeal-url="${id}"]`)?.value.trim();
+    if (!url || !/^https:\/\/\S+$/.test(url)) { notice("Enter an https evidence URL for the appeal."); return; }
+    const c = cache.find((x) => x.id === id);
+    args = [id, url]; value = c ? c.bond : MIN_BOND_WEI;
+  }
+  const res = await run(btn, fn, args, `${label} #${id}`, value);
+  if (res && res.reason) notice(`${label} #${id} was rejected: ${res.reason}. Check that the right account (A or B) is active.`);
+});
+
+try {
+  makeReadClient();
+  initAccounts();
+  active = store.get("acl_active") === "B" ? "B" : "A";
+  renderAccount();
+  loadClaims();
+} catch (e) {
+  console.error(e);
+  $("claims").innerHTML = `<div class="empty">The page could not start: ${esc(errText(e))}. Reload; if it persists, check your connection.</div>`;
+}
+</script>
+</body>
+</html>
