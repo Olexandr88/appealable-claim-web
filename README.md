@@ -2,7 +2,7 @@
 
 A GenLayer Intelligent Contract for evidence-based claim adjudication with bonds, an appeal window and a second round of consensus, plus a single-page web app that talks to it on GenLayer Studionet. No wallet needed.
 
-- **Live demo:** https://REPLACE-WITH-NETLIFY-URL.netlify.app
+- **Live demo:** https://extraordinary-hotteok-c7b064.netlify.app
 - **Contract on Studionet:** https://explorer-studio.genlayer.com/address/0x09fF295722515cc38F57E6b5e13CcA4D565edb91
 - **Contract address:** `0x09fF295722515cc38F57E6b5e13CcA4D565edb91`
 
