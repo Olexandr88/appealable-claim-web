@@ -2,7 +2,7 @@
 
 A GenLayer Intelligent Contract for evidence-based claim adjudication with bonds, an appeal window and a second round of consensus, plus a single-page web app that talks to it on GenLayer Studionet. No wallet needed.
 
-- **Live demo:** https://extraordinary-hotteok-c7b064.netlify.app
+- **Live demo:** https://REPLACE-WITH-NETLIFY-URL.netlify.app
 - **Contract on Studionet:** https://explorer-studio.genlayer.com/address/0x09fF295722515cc38F57E6b5e13CcA4D565edb91
 - **Contract address:** `0x09fF295722515cc38F57E6b5e13CcA4D565edb91`
 
@@ -26,7 +26,7 @@ Anyone can submit a factual claim with an https evidence URL and a bond (minimum
 - `index.html`: the web app (genlayer-js 2.2.1, two throwaway browser accounts, automatic fee estimation and test-GEN top-up)
 - `_redirects`: Netlify proxy for `/api/*` to the Studio RPC (Studio sends no CORS headers)
 - `contracts/appealable_claim_adjudicator.py`: the Intelligent Contract
-- `tests/direct/test_lifecycle.py`: 32 Direct Mode tests
+- `tests/direct/test_lifecycle.py`: 33 Direct Mode tests
 - `pyproject.toml`: test dependencies
 
 ## Try the web app

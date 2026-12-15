@@ -170,6 +170,17 @@ class TestAppealRules:
         with direct_vm.expect_revert("Appeal bond must match the claim bond"):
             _appeal(contract, direct_vm, direct_bob, claim_id, bond=BOND // 2)
 
+    def test_appeal_bond_cannot_exceed_claim_bond(
+        self, contract, direct_vm, direct_alice, direct_bob
+    ):
+        """Unequal stakes would let the winner collect more than the matched pot."""
+        claim_id = _submit(contract, direct_vm, direct_alice)
+        _judge(contract, direct_vm, direct_alice, "adjudicate", claim_id, "supported")
+
+        with direct_vm.expect_revert("Appeal bond must match the claim bond"):
+            _appeal(contract, direct_vm, direct_bob, claim_id, bond=BOND * 2)
+        assert contract.get_claim(claim_id)["status"] == "provisional"
+
     def test_refuted_verdict_cannot_be_appealed(
         self, contract, direct_vm, direct_alice, direct_bob
     ):

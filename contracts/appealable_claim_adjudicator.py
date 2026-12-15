@@ -240,7 +240,7 @@ This result must be perfectly parsable by a JSON parser without errors.
             raise gl.vm.UserError("Appeal window has closed")
         if gl.message.sender_address == claim.claimant:
             raise gl.vm.UserError("Claimant cannot appeal their own claim")
-        if gl.message.value < claim.bond:
+        if gl.message.value != claim.bond:
             raise gl.vm.UserError("Appeal bond must match the claim bond")
         if not appeal_evidence_url.startswith("https://"):
             raise gl.vm.UserError("appeal_evidence_url must be an https URL")
